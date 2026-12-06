@@ -3,6 +3,82 @@
 MAX_JUGADORES = 50
 MAX_PARTIDAS = 20
 
+# SUBPROGRAMAS DE CÁLCULO REUTILIZABLES
+
+def puntos_por_posicion(posicion):
+    if posicion == 1:
+        return 10
+    if posicion <= 5:
+        return 7
+    if posicion <= 15:
+        return 4
+    return 1
+
+def puntos_en_rango(posiciones_jugador, inicio, fin):
+    total = 0
+    for j in range(inicio, fin):
+        total += puntos_por_posicion(posiciones_jugador[j])
+    return total
+
+def puntos_totales(posiciones_jugador):
+    return puntos_en_rango(posiciones_jugador, 0, len(posiciones_jugador))
+
+def contar_victorias(posiciones_jugador):
+    victorias = 0
+    for pos in posiciones_jugador:
+        if pos == 1:
+            victorias += 1
+    return victorias
+
+def mejor_racha(posiciones_jugador):
+    mejor = 0
+    actual = 0
+    for pos in posiciones_jugador:
+        if pos <= 5:
+            actual += 1
+            if actual > mejor:
+                mejor = actual
+        else:
+            actual = 0
+    return mejor
+
+def mejoro(posiciones_jugador):
+    n = len(posiciones_jugador)
+    mitad = n // 2
+    primera = puntos_en_rango(posiciones_jugador, 0, mitad)
+    segunda = puntos_en_rango(posiciones_jugador, n - mitad, n)
+    return segunda > primera
+
+def ordenar_jugadores(puntos, victorias):
+    orden = []
+    for i in range(len(puntos)):
+        orden.append(i)
+    for i in range(len(orden) - 1):
+        mejor = i
+        for k in range(i + 1, len(orden)):
+            a = orden[k]
+            b = orden[mejor]
+            if puntos[a] > puntos[b] or (puntos[a] == puntos[b] and victorias[a] > victorias[b]):
+                mejor = k
+        auxiliar = orden[i]
+        orden[i] = orden[mejor]
+        orden[mejor] = auxiliar
+    return orden
+
+def calcular_tabla(posiciones):
+    puntos = []
+    victorias = []
+    for fila in posiciones:
+        puntos.append(puntos_totales(fila))
+        victorias.append(contar_victorias(fila))
+    orden = ordenar_jugadores(puntos, victorias)
+    return orden, puntos, victorias
+
+def texto_victorias(cantidad):
+    if cantidad == 1:
+        return "1 victoria"
+    return f"{cantidad} victorias"
+
 # ENTRADA Y VALIDACIÓN
 
 def pedir_entero(mensaje, minimo, maximo):
@@ -63,11 +139,41 @@ def leer_torneo(nombre_archivo, nombres, plataformas, modos, posiciones):
 def anular_partida():
     pass
 
-def tabla_general():
-    pass
+def tabla_general(nombres, modos, posiciones): # yo
+    if len(modos) == 0:
+        print("No hay partidas registradas")
+        return
+    orden, puntos, victorias = calcular_tabla(posiciones)
+    for lugar in range(len(orden)):
+        i = orden[lugar]
+        print(f"{lugar + 1}. {nombres[i]}, {puntos[i]} puntos, {texto_victorias(victorias[i])}")
 
-def detalle_jugador():
-    pass
+def detalle_jugador(nombres, modos, posiciones): # yo
+    if len(modos) == 0:
+        print("No hay partidas registradas")
+        return
+    buscado = input("Nombre del jugador: ").strip()
+    indice = -1
+    for i in range(len(nombres)):
+        if nombres[i] == buscado:
+            indice = i
+    if indice == -1:
+        print("El jugador no está inscrito en el torneo")
+        return
+
+    fila = posiciones[indice]
+    for j in range(len(modos)):
+        print("Partida", j + 1, "(" + modos[j] + "): posición", fila[j],
+              "-", puntos_por_posicion(fila[j]), "puntos")
+    print("Puntos totales:", puntos_totales(fila))
+    print("Victorias:", contar_victorias(fila))
+    print("Mejor racha entre los cinco primeros:", mejor_racha(fila))
+    if len(modos) < 2:
+        print("Mejora: no se evalúa con menos de dos partidas")
+    elif mejoro(fila):
+        print("Mejoró durante el torneo: sí")
+    else:
+        print("Mejoró durante el torneo: no")
 
 def partida_mas_dificil():
     pass
@@ -101,9 +207,9 @@ def main():
         if opcion == 1:
             anular_partida()
         elif opcion == 2:
-            tabla_general()
+            tabla_general(nombres, modos, posiciones)
         elif opcion == 3:
-            detalle_jugador()
+            detalle_jugador(nombres, modos, posiciones)
         elif opcion == 4:
             partida_mas_dificil()
         else:

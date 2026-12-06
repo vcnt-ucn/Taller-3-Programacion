@@ -1,0 +1,5 @@
+Solo,Dúos,Solo,Tríos
+Peely99,PC,3,1,12,2
+Raven_X,PS5,2,3,5,4
+LlamaLoca,Switch,25,4,1,30
+Jonesy,Xbox,8,2,40,1
