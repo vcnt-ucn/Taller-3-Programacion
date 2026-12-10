@@ -95,8 +95,8 @@ def pedir_entero(mensaje, minimo, maximo):
 
 # LECTURA DEL ARCHIVO
 
-def leer_torneo(nombre_archivo, nombres, plataformas, modos, posiciones):
-    archivo = open(nombre_archivo, "r", encoding="utf-8")
+def leer_torneo(nombres, plataformas, modos, posiciones):
+    archivo = open("torneo.txt", "r", encoding="utf-8")
     primera = archivo.readline().strip()
     if primera != "":
         campos = primera.split(",")
@@ -136,10 +136,10 @@ def leer_torneo(nombre_archivo, nombres, plataformas, modos, posiciones):
 
 # OPCIONES DEL MENÚ
 
-def anular_partida():
+def anular_partida(): # Felipe
     pass
 
-def tabla_general(nombres, modos, posiciones): # yo
+def tabla_general(nombres, modos, posiciones): # Vicente
     if len(modos) == 0:
         print("No hay partidas registradas")
         return
@@ -148,7 +148,7 @@ def tabla_general(nombres, modos, posiciones): # yo
         i = orden[lugar]
         print(f"{lugar + 1}. {nombres[i]}, {puntos[i]} puntos, {texto_victorias(victorias[i])}")
 
-def detalle_jugador(nombres, modos, posiciones): # yo
+def detalle_jugador(nombres, modos, posiciones): # Vicente
     if len(modos) == 0:
         print("No hay partidas registradas")
         return
@@ -160,11 +160,9 @@ def detalle_jugador(nombres, modos, posiciones): # yo
     if indice == -1:
         print("El jugador no está inscrito en el torneo")
         return
-
     fila = posiciones[indice]
     for j in range(len(modos)):
-        print("Partida", j + 1, "(" + modos[j] + "): posición", fila[j],
-              "-", puntos_por_posicion(fila[j]), "puntos")
+        print(f"Partida {j + 1} ({modos[j]}): posición {fila[j]}, - {puntos_por_posicion(fila[j])} puntos")
     print("Puntos totales:", puntos_totales(fila))
     print("Victorias:", contar_victorias(fila))
     print("Mejor racha entre los cinco primeros:", mejor_racha(fila))
@@ -175,11 +173,29 @@ def detalle_jugador(nombres, modos, posiciones): # yo
     else:
         print("Mejoró durante el torneo: no")
 
-def partida_mas_dificil():
+def partida_mas_dificil(): # Felipe
     pass
 
-def guardar_y_salir():
-    pass
+def guardar_y_salir(nombres, plataformas, modos, posiciones): # Vicente
+    archivo = open("torneo.txt", "w", encoding="utf-8")
+    linea_modos = ""
+    for j in range(len(modos)):
+        if j > 0:
+            linea_modos += ","
+        linea_modos += modos[j]
+    archivo.write(linea_modos + "\n")
+    for i in range(len(nombres)):
+        linea = nombres[i] + "," + plataformas[i]
+        for pos in posiciones[i]:
+            linea += "," + str(pos)
+        archivo.write(linea + "\n")
+    archivo.close()
+    orden, puntos, victorias = calcular_tabla(posiciones)
+    tabla = open("tabla.txt", "w", encoding="utf-8")
+    for lugar in range(len(orden)):
+        i = orden[lugar]
+        tabla.write(f"{lugar + 1},{nombres[i]},{puntos[i]},{victorias[i]}\n")
+    tabla.close()
 
 # PROGRAMA PRINCIPAL
 
@@ -189,7 +205,7 @@ def main():
     plataformas = []
     modos = []
     posiciones = []
-    error = leer_torneo("torneo.txt", nombres, plataformas, modos, posiciones)
+    error = leer_torneo(nombres, plataformas, modos, posiciones)
     if error != "":
         print("Error:", error)
         return
@@ -213,6 +229,6 @@ def main():
         elif opcion == 4:
             partida_mas_dificil()
         else:
-            guardar_y_salir()
+            guardar_y_salir(nombres, plataformas, modos, posiciones)
             print("Hasta pronto,", organizador)
 main()
